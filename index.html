@@ -144,8 +144,8 @@ function setState(patch){ Object.assign(S, patch); render(); }
 const $ = sel => document.querySelector(sel);
 const el = id => document.getElementById(id);
 function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function fmtDate(d){ if(!d) return '—'; const dt=new Date(d); return dt.toLocaleDateString('ar-OM',{year:'numeric',month:'short',day:'numeric'}) + ' ' + dt.toLocaleTimeString('ar-OM',{hour:'2-digit',minute:'2-digit'}); }
-function fmtDateOnly(d){ if(!d) return '—'; return new Date(d).toLocaleDateString('ar-OM',{year:'numeric',month:'short',day:'numeric'}); }
+function fmtDate(d){ if(!d) return '—'; const dt=new Date(d); const loc=S.lang==='ar'?'ar-OM':'en-GB'; return dt.toLocaleDateString(loc,{year:'numeric',month:'short',day:'numeric'}) + ' ' + dt.toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit'}); }
+function fmtDateOnly(d){ if(!d) return '—'; const loc=S.lang==='ar'?'ar-OM':'en-GB'; return new Date(d).toLocaleDateString(loc,{year:'numeric',month:'short',day:'numeric'}); }
 function toast(msg, isErr){ const t=document.createElement('div'); t.className='msg '+(isErr?'err':'ok'); t.style.position='fixed'; t.style.top='16px'; t.style.left='50%'; t.style.transform='translateX(-50%)'; t.style.zIndex=9999; t.style.boxShadow='0 4px 14px rgba(0,0,0,.2)'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 3200); }
 
 /* ==================== SHARED: multi-line text + equation editor ====================
