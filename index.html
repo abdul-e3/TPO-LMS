@@ -1949,9 +1949,9 @@ function matchRowHtml(l, r){
   _qbRowSeq++; const key='r'+_qbRowSeq; _qbKeys.match.push(key);
   return `<div class="opt-row" id="row-${key}"><input placeholder="${t('left_item_ph')}" id="match-left-${key}" value="${esc(l)}"> ↔ <input placeholder="${t('right_item_ph')}" id="match-right-${key}" value="${esc(r)}"><button type="button" class="btn small danger" onclick="qbRemoveRow('${key}')">×</button></div>`;
 }
-function saRowHtml(t){
+function saRowHtml(val){
   _qbRowSeq++; const key='r'+_qbRowSeq; _qbKeys.sa.push(key);
-  return `<div class="opt-row" id="row-${key}"><input placeholder="${t('accepted_answer_ph')}" id="sa-text-${key}" value="${esc(t||'')}"><button type="button" class="btn small danger" onclick="qbRemoveRow('${key}')">×</button></div>`;
+  return `<div class="opt-row" id="row-${key}"><input placeholder="${t('accepted_answer_ph')}" id="sa-text-${key}" value="${esc(val||'')}"><button type="button" class="btn small danger" onclick="qbRemoveRow('${key}')">×</button></div>`;
 }
 function qbAddRow(kind){
   const container = el(kind==='mcq'?'mcq-rows':kind==='match'?'match-rows':'sa-rows');
