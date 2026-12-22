@@ -1889,9 +1889,14 @@ function startEditQuestion(id){
   setTimeout(()=>{ const t=el('q-type'); if(t){ /* type select disabled in edit mode; builder already matches existing type */ } }, 0);
 }
 function cancelEditQuestion(){ S.courseWorkspace.cache.openQuiz.editingQuestionId = null; render(); }
+function tfDisplayText(optionText){
+  if(optionText==='True') return t('tf_true_label');
+  if(optionText==='False') return t('tf_false_label');
+  return optionText;
+}
 function renderOptionsForQuestion(q){
   if(q.type==='mcq' || q.type==='true_false'){
-    return '<ul style="margin:6px 0 0 0;padding-right:18px">' + q.quiz_options.map(o=>`<li>${renderMathText(o.option_text)} ${o.is_correct?`<span class="badge green">${t('correct_answer_badge')}</span>`:''}</li>`).join('') + '</ul>';
+    return '<ul style="margin:6px 0 0 0;padding-right:18px">' + q.quiz_options.map(o=>`<li>${q.type==='true_false'?tfDisplayText(o.option_text):renderMathText(o.option_text)} ${o.is_correct?`<span class="badge green">${t('correct_answer_badge')}</span>`:''}</li>`).join('') + '</ul>';
   }
   if(q.type==='matching'){
     const left = q.quiz_options.filter(o=>o.match_side==='left');
@@ -1916,7 +1921,7 @@ function optionBuilderHtml(type, existing){
       <div class="muted">${t('mark_correct_checkbox_hint')}</div>`;
   }
   if(type==='true_false'){
-    const correct = existing? (existing.quiz_options.find(o=>o.is_correct)||{}).option_text==='صح' : true;
+    const correct = existing? (existing.quiz_options.find(o=>o.is_correct)||{}).option_text==='True' : true;
     return `<div class="opt-row"><label><input type="radio" name="tf-correct" value="true" ${correct?'checked':''} style="width:auto"> ${t('tf_true_label')}</label></div>
             <div class="opt-row"><label><input type="radio" name="tf-correct" value="false" ${!correct?'checked':''} style="width:auto"> ${t('tf_false_label')}</label></div>`;
   }
@@ -1966,8 +1971,8 @@ function collectOptionsFromBuilder(type, questionId){
     for(const key of _qbKeys.mcq){ const t=el('mcq-text-'+key); if(!t) continue; const text=t.value.trim(); if(!text) continue; options.push({ question_id:questionId, option_text:text, is_correct: el('mcq-correct-'+key).checked }); }
   } else if(type==='true_false'){
     const correct = document.querySelector('input[name="tf-correct"]:checked').value === 'true';
-    options.push({ question_id:questionId, option_text:'صح', is_correct: correct===true });
-    options.push({ question_id:questionId, option_text:'خطأ', is_correct: correct===false });
+    options.push({ question_id:questionId, option_text:'True', is_correct: correct===true });
+    options.push({ question_id:questionId, option_text:'False', is_correct: correct===false });
   } else if(type==='matching'){
     for(const key of _qbKeys.match){ const lEl=el('match-left-'+key), rEl=el('match-right-'+key); if(!lEl) continue; const l=lEl.value.trim(), r=rEl.value.trim(); if(!l||!r) continue; const mkey='k'+key+'_'+Date.now();
       options.push({ question_id:questionId, option_text:l, match_side:'left', match_key:mkey });
@@ -2461,7 +2466,7 @@ function renderQuizTakingScreen(){
 }
 function renderQuizQuestionInput(q){
   if(q.type==='mcq' || q.type==='true_false'){
-    return q.options.map(o=>`<div class="opt-row"><input type="radio" name="ans-${q.id}" value="${o.id}" onchange="saveQuizAnswer('${q.id}', {selected_option_id:'${o.id}'})" style="width:auto"> ${renderMathText(o.option_text)}</div>`).join('');
+    return q.options.map(o=>`<div class="opt-row"><input type="radio" name="ans-${q.id}" value="${o.id}" onchange="saveQuizAnswer('${q.id}', {selected_option_id:'${o.id}'})" style="width:auto"> ${q.type==='true_false'?tfDisplayText(o.option_text):renderMathText(o.option_text)}</div>`).join('');
   }
   if(q.type==='matching'){
     const left = q.options.filter(o=>o.match_side==='left');
