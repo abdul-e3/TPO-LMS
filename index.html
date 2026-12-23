@@ -87,6 +87,10 @@
   .bubble .time{font-size:10px;opacity:.7;display:block;margin-top:3px;}
   .chat-input{display:flex;gap:8px;margin-top:10px;}
   .timer-box{position:fixed;top:70px;left:24px;background:var(--danger);color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,.2);z-index:500;}
+  .quiz-nav-box{position:fixed;top:122px;left:24px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:500;display:flex;flex-wrap:wrap;gap:6px;width:150px;max-height:55vh;overflow-y:auto;}
+  .qnav-item{width:28px;height:28px;border-radius:50%;background:var(--border);color:var(--text);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;cursor:pointer;transition:background .15s,color .15s;flex-shrink:0;}
+  .qnav-item.answered{background:var(--accent);color:#fff;}
+  .qnav-item:hover{opacity:.85;}
   .q-card{border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:14px;}
   .q-card .qtext{font-weight:600;margin-bottom:10px;}
   .opt-row{display:flex;align-items:center;gap:8px;padding:6px 0;}
@@ -2453,16 +2457,41 @@ function startQuizTimer(seconds){
 function renderQuizTakingScreen(){
   const data = S.quizAttempt.data;
   const qHtml = data.questions.map((q,i)=>`
-    <div class="q-card">
+    <div class="q-card" id="qcard-${q.id}">
       <div class="qtext">${i+1}. ${renderMathText(q.question_text)} <span class="muted">(${q.points} ${t('point_word')})</span></div>
       ${q.image_path?`<div style="margin:6px 0"><button type="button" class="btn small outline" onclick="downloadFile('materials','${q.image_path}')">${t('view_attached_image_btn')}</button></div>`:''}
       ${renderQuizQuestionInput(q)}
     </div>`).join('');
   return `
     <div class="timer-box">⏱ <span id="quiz-timer">--:--</span></div>
+    ${renderQuizNavBox(data.questions)}
     <div class="card"><h2>${t('quiz_in_progress_title')}</h2><div class="muted">${t('quiz_auto_submit_notice')}</div></div>
     ${qHtml}
     <div class="card"><button class="btn accent" onclick="finalizeQuiz(false)">${t('finish_submit_quiz_btn')}</button></div>`;
+}
+function renderQuizNavBox(questions){
+  const items = questions.map((q,i)=>{
+    const isAnswered = !!(S.quizAttempt.answered && S.quizAttempt.answered[q.id]);
+    return `<div class="qnav-item${isAnswered?' answered':''}" id="qnav-${q.id}" onclick="scrollToQuestion('${q.id}')">${i+1}</div>`;
+  }).join('');
+  return `<div class="quiz-nav-box">${items}</div>`;
+}
+function scrollToQuestion(questionId){
+  const card = el('qcard-'+questionId);
+  if(card) card.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function answerHasContent(answerData){
+  if('selected_option_id' in answerData) return !!answerData.selected_option_id;
+  if('pairs' in answerData) return Array.isArray(answerData.pairs) && answerData.pairs.some(p=>p.right_option_id);
+  if('text' in answerData) return !!(answerData.text && answerData.text.trim().length>0);
+  return false;
+}
+function markQuestionAnswered(questionId, isAnswered){
+  if(!S.quizAttempt) return;
+  S.quizAttempt.answered = S.quizAttempt.answered || {};
+  S.quizAttempt.answered[questionId] = isAnswered;
+  const badge = el('qnav-'+questionId);
+  if(badge) badge.classList.toggle('answered', isAnswered);
 }
 function renderQuizQuestionInput(q){
   if(q.type==='mcq' || q.type==='true_false'){
@@ -2487,7 +2516,8 @@ function saveMatchAnswer(questionId, leftId, rightId){
 }
 async function saveQuizAnswer(questionId, answerData){
   const { error } = await sb.rpc('submit_quiz_answer', { p_attempt_id: S.quizAttempt.attemptId, p_question_id: questionId, p_answer_data: answerData });
-  if(error){ toast(error.message, true); if(/expired|time/i.test(error.message)){ finalizeQuiz(true); } }
+  if(error){ toast(error.message, true); if(/expired|time/i.test(error.message)){ finalizeQuiz(true); } return; }
+  markQuestionAnswered(questionId, answerHasContent(answerData));
 }
 async function finalizeQuiz(auto){
   if(S.quizTimerHandle) clearInterval(S.quizTimerHandle);
