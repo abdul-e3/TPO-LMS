@@ -2452,7 +2452,7 @@ function startQuizTimer(seconds){
   update();
   S.quizTimerHandle = setInterval(()=>{
     remaining--;
-    if(remaining<=0){ clearInterval(S.quizTimerHandle); finalizeQuiz(true); return; }
+    if(remaining<=0){ clearInterval(S.quizTimerHandle); setTimeout(()=>finalizeQuiz(true), Math.random()*3000); return; }
     update();
   }, 1000);
 }
@@ -2516,9 +2516,15 @@ function saveMatchAnswer(questionId, leftId, rightId){
   const pairs = Object.entries(_matchAnswers[questionId]).map(([l,r])=>({ left_option_id:l, right_option_id:r }));
   saveQuizAnswer(questionId, { pairs });
 }
-async function saveQuizAnswer(questionId, answerData){
+async function saveQuizAnswer(questionId, answerData, opts){
+  const isFlush = !!(opts && opts.isFlush);
   const { error } = await sb.rpc('submit_quiz_answer', { p_attempt_id: S.quizAttempt.attemptId, p_question_id: questionId, p_answer_data: answerData });
-  if(error){ toast(error.message, true); if(/expired|time/i.test(error.message)){ finalizeQuiz(true); } return; }
+  if(error){
+    if(isFlush) return; // called from inside finalizeQuiz's own flush step — finalizeQuiz already owns what happens next, never recurse back into it from here
+    toast(error.message, true);
+    if(/expired|time/i.test(error.message)){ finalizeQuiz(true); }
+    return;
+  }
   markQuestionAnswered(questionId, answerHasContent(answerData));
 }
 async function finalizeQuiz(auto){
@@ -2531,8 +2537,8 @@ async function finalizeQuiz(auto){
   if(data && data.questions){
     const flushes = [];
     data.questions.forEach(q=>{
-      if(q.type==='short_answer'){ const f=el('sa-ans-'+q.id); if(f) flushes.push(saveQuizAnswer(q.id, {text:f.value})); }
-      else if(q.type==='short_essay' || q.type==='long_essay'){ const f=el('essay-ans-'+q.id); if(f) flushes.push(saveQuizAnswer(q.id, {text:f.value})); }
+      if(q.type==='short_answer'){ const f=el('sa-ans-'+q.id); if(f) flushes.push(saveQuizAnswer(q.id, {text:f.value}, {isFlush:true})); }
+      else if(q.type==='short_essay' || q.type==='long_essay'){ const f=el('essay-ans-'+q.id); if(f) flushes.push(saveQuizAnswer(q.id, {text:f.value}, {isFlush:true})); }
     });
     if(flushes.length) await Promise.all(flushes);
   }
