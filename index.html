@@ -92,7 +92,9 @@
   .qnav-item.answered{background:var(--accent);color:#fff;}
   .qnav-item:hover{opacity:.85;}
   .q-card{border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:14px;}
-  .q-card .qtext{font-weight:600;margin-bottom:10px;}
+  .q-card .qtext{font-weight:600;margin-bottom:10px;display:flex;align-items:flex-start;gap:10px;}
+  .q-number-badge{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:26px;height:26px;background:var(--primary);color:#fff;border-radius:50%;font-size:13px;font-weight:700;}
+  .qtext-body{flex:1;}
   .opt-row{display:flex;align-items:center;gap:8px;padding:6px 0;}
   .muted{color:var(--muted);font-size:12.5px;}
   .empty{color:var(--muted);text-align:center;padding:30px;font-size:13.5px;}
@@ -2458,7 +2460,7 @@ function renderQuizTakingScreen(){
   const data = S.quizAttempt.data;
   const qHtml = data.questions.map((q,i)=>`
     <div class="q-card" id="qcard-${q.id}">
-      <div class="qtext">${i+1}. ${renderMathText(q.question_text)} <span class="muted">(${q.points} ${t('point_word')})</span></div>
+      <div class="qtext"><span class="q-number-badge">${i+1}</span><span class="qtext-body">${renderMathText(q.question_text)} <span class="muted">(${q.points} ${t('point_word')})</span></span></div>
       ${q.image_path?`<div style="margin:6px 0"><button type="button" class="btn small outline" onclick="downloadFile('materials','${q.image_path}')">${t('view_attached_image_btn')}</button></div>`:''}
       ${renderQuizQuestionInput(q)}
     </div>`).join('');
