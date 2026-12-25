@@ -45,7 +45,7 @@
   .btn.warn{background:var(--warn);}
   .btn:disabled{opacity:.5;cursor:not-allowed;}
   table{width:100%;border-collapse:collapse;font-size:13px;}
-  th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--border);}
+  th,td{padding:8px 10px;text-align:start;border-bottom:1px solid var(--border);}
   th{color:var(--muted);font-weight:600;background:#fafbfc;}
   tr:hover td{background:#f8fafc;}
   .badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:700;}
@@ -101,7 +101,7 @@
   .empty{color:var(--muted);text-align:center;padding:30px;font-size:13.5px;}
   .spinner{text-align:center;padding:40px;color:var(--muted);}
   .flex-between{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
-  .pill-group{display:flex;gap:6px;flex-wrap:wrap;}
+  .pill-group{display:flex;gap:22px;flex-wrap:wrap;}
   @media(max-width:640px){.chat-wrap{flex-direction:column;height:auto;} .chat-list{width:100%;border-left:none;border-bottom:1px solid var(--border);padding-left:0;padding-bottom:10px;display:flex;overflow-x:auto;gap:6px;} .chat-list-item{white-space:nowrap;}}
 </style>
 </head>
@@ -1469,7 +1469,7 @@ function renderLecturerAssignmentDetail(cw){
       <td><button class="btn small" onclick="saveGrade('${s.id}')">${t('g_save')}</button></td>
     </tr>`).join('');
   const attachHtml = (assignment.attachment_paths||[]).map((p,i)=>`<button class="btn small outline" onclick="downloadFile('materials','${p}')">${fileLabel(assignment.attachment_labels,i,t('assignment_file_word'))}</button>`).join(' ');
-  const notSubmittedHtml = notSubmitted.length? ('<ul style="margin:6px 0 0 0;padding-right:18px">'+notSubmitted.map(p=>`<li>${esc(p.full_name)}</li>`).join('')+'</ul>') : '<div class="empty">'+t('all_students_submitted')+'</div>';
+  const notSubmittedHtml = notSubmitted.length? ('<ul style="margin:6px 0 0 0;padding-inline-start:18px">'+notSubmitted.map(p=>`<li>${esc(p.full_name)}</li>`).join('')+'</ul>') : '<div class="empty">'+t('all_students_submitted')+'</div>';
   return `
   <div class="back-link" onclick="closeAssignmentDetail()">→ ${t('back_to_assignments')}</div>
   <div class="card">
@@ -1864,7 +1864,7 @@ function renderLecturerQuizDetail(cw){
     <td>${(a.status==='submitted'||a.status==='graded')?`<button class="btn small outline" onclick="openAttemptGrading('${a.id}')">${t('review_grade_btn')}</button>`:''}
         ${!a.results_released_at && (a.status==='submitted'||a.status==='graded')?`<button class="btn small accent" onclick="releaseResults('${a.id}')">${t('publish_result_btn')}</button>`:''}</td></tr>`;
   }).join('');
-  const notTestedHtml = notTested.length? ('<ul style="margin:6px 0 0 0;padding-right:18px">'+notTested.map(p=>`<li>${esc(p.full_name)}</li>`).join('')+'</ul>') : '<div class="empty">'+t('all_students_tested')+'</div>';
+  const notTestedHtml = notTested.length? ('<ul style="margin:6px 0 0 0;padding-inline-start:18px">'+notTested.map(p=>`<li>${esc(p.full_name)}</li>`).join('')+'</ul>') : '<div class="empty">'+t('all_students_tested')+'</div>';
   const editingQuestion = cw.cache.openQuiz.editingQuestionId ? questions.find(q=>q.id===cw.cache.openQuiz.editingQuestionId) : null;
   return `
   <div class="back-link" onclick="closeQuizDetail()">→ ${t('back_to_quizzes')}</div>
@@ -1943,7 +1943,7 @@ function tfDisplayText(optionText){
 }
 function renderOptionsForQuestion(q){
   if(q.type==='mcq' || q.type==='true_false'){
-    return '<ul style="margin:6px 0 0 0;padding-right:18px">' + q.quiz_options.map(o=>`<li>${q.type==='true_false'?tfDisplayText(o.option_text):renderMathText(o.option_text)} ${o.is_correct?`<span class="badge green">${t('correct_answer_badge')}</span>`:''}</li>`).join('') + '</ul>';
+    return '<ul style="margin:6px 0 0 0;padding-inline-start:18px">' + q.quiz_options.map(o=>`<li>${q.type==='true_false'?tfDisplayText(o.option_text):renderMathText(o.option_text)} ${o.is_correct?`<span class="badge green">${t('correct_answer_badge')}</span>`:''}</li>`).join('') + '</ul>';
   }
   if(q.type==='matching'){
     const left = q.quiz_options.filter(o=>o.match_side==='left');
